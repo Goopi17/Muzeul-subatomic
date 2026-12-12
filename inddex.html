@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Piesa 2: Muzeul Ținutului Subatomic</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --h-color: #ef4444;
+      --oh-color: #3b82f6;
+      --neutral: #10b981;
+      --accent: #8b5cf6;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      line-height: 1.6; padding: 20px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      padding: 24px; border-radius: 16px; margin-bottom: 24px;
+      border: 1px solid #4338ca;
+    }
+    .badge {
+      display: inline-block; background: var(--accent); color: white;
+      padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+    }
+    h1 { margin: 10px 0 6px; font-size: 1.75rem; }
+    .meta { color: #c7d2fe; font-size: 0.95rem; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 24px;
+      margin-bottom: 24px; border: 1px solid #334155;
+    }
+    h2 { margin-top: 0; font-size: 1.3rem; color: #e2e8f0; }
+
+    /* Simulator */
+    .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+    @media (max-width: 700px) { .sim-grid { grid-template-columns: 1fr; } }
+
+    .beaker-wrapper { display: flex; flex-direction: column; align-items: center; }
+    .beaker {
+      width: 240px; height: 280px; border: 4px solid #cbd5e1; border-top: none;
+      border-radius: 0 0 24px 24px; position: relative; overflow: hidden;
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .liquid {
+      position: absolute; bottom: 0; width: 100%; height: 85%;
+      transition: background 0.4s ease;
+    }
+    .ion {
+      position: absolute; width: 26px; height: 26px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: bold; color: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      transition: all 0.5s ease;
+    }
+    .ion.h { background: var(--h-color); border: 1px solid #fca5a5; }
+    .ion.oh { background: var(--oh-color); border: 1px solid #93c5fd; }
+
+    .controls { background: #0f172a; padding: 20px; border-radius: 12px; }
+    input[type="range"] { width: 100%; margin: 14px 0; cursor: pointer; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    button {
+      background: var(--card-light); color: white; border: 1px solid #475569;
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+      transition: 0.2s;
+    }
+    button:hover { background: #475569; }
+    button.primary { background: var(--accent); border-color: var(--accent); }
+    button.primary:hover { background: #7c3aed; }
+
+    .stats {
+      margin-top: 16px; padding: 14px; border-radius: 10px; background: var(--card);
+      display: flex; justify-content: space-between; text-align: center;
+    }
+    .stat-box span { display: block; font-size: 0.85rem; color: var(--muted); }
+    .stat-box strong { font-size: 1.2rem; }
+
+    /* Analogy warning */
+    .warning-box {
+      background: rgba(245, 158, 11, 0.12); border-left: 4px solid #f59e0b;
+      padding: 16px 20px; border-radius: 8px;
+    }
+
+    /* Drag and Drop */
+    .draggables {
+      display: flex; flex-wrap: wrap; gap: 10px; padding: 16px;
+      background: #0f172a; border-radius: 12px; min-height: 64px; margin-bottom: 18px;
+    }
+    .chip {
+      background: #334155; padding: 8px 14px; border-radius: 8px;
+      cursor: grab; font-weight: 600; border: 1px solid #64748b; user-select: none;
+    }
+    .chip:active { cursor: grabbing; }
+    .zones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 700px) { .zones { grid-template-columns: 1fr; } }
+    .zone {
+      background: #0f172a; border: 2px dashed #475569; border-radius: 12px;
+      padding: 14px; min-height: 160px; transition: 0.2s;
+    }
+    .zone.over { border-color: var(--accent); background: rgba(139, 92, 246, 0.1); }
+    .zone h3 { margin: 0 0 10px; font-size: 1rem; text-align: center; }
+    .zone .chip { margin-bottom: 8px; display: block; text-align: center; }
+    .feedback {
+      margin-top: 16px; padding: 14px; border-radius: 10px; font-weight: 600; display: none;
+    }
+    .next-step {
+      display: none; margin-top: 20px; padding: 20px; border-radius: 12px;
+      background: linear-gradient(135deg, #064e3b, #065f46); border: 1px solid #10b981;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">PIESA 2 • REFLECT (SCIENCE) • DURATĂ: ~10 MIN</span>
+    <h1>🔬 Muzeul Ținutului Subatomic: Particulele H⁺ și OH⁻</h1>
+    <div class="meta">
+      <strong>Misiunea ta:</strong> În Piesa 1 ai observat substanțe care schimbă proprietățile apei. Acum intrăm la nivel microscopic pentru a descoperi ce anume face o soluție să fie <em>acidă</em>, <em>neutră</em> sau <em>bazică</em>.
+    </div>
+  </header>
+
+  <!-- PASUL 1: SIMULATORUL -->
+  <section class="card">
+    <h2>1. Galeria de Modele: Balanța ionilor din soluție</h2>
+    <p>Mișcă cursorul de pH sau alege o substanță din jurul iazului și observă cum se schimbă raportul dintre ionii de hidrogen (<strong>H⁺</strong>) și ionii hidroxil (<strong>OH⁻</strong>).</p>
+
+    <div class="sim-grid">
+      <div class="beaker-wrapper">
+        <div class="beaker" id="beaker">
+          <div class="liquid" id="liquid"></div>
+        </div>
+        <p style="font-size:0.85rem; color:var(--muted); margin-top:8px;">
+          🔴 Ion H⁺ (hidroniu) &nbsp;|&nbsp; 🔵 Ion OH⁻ (hidroxil)
+        </p>
+      </div>
+
+      <div class="controls">
+        <label for="phSlider"><strong>Valoare pH: <span id="phVal" style="font-size:1.3rem;">7</span></strong> — <span id="mediumLabel">Mediu NEUTRU</span></label>
+        <input type="range" id="phSlider" min="1" max="14" value="7" />
+
+        <div style="font-size:0.85rem; color:var(--muted);">Testează exemple din Piesa 1:</div>
+        <div class="presets">
+          <button onclick="setPH(2)">🍋 Suc de lămâie (pH 2)</button>
+          <button onclick="setPH(3)">🧪 Oțet (pH 3)</button>
+          <button onclick="setPH(7)">💧 Apă pură (pH 7)</button>
+          <button onclick="setPH(9)">🧁 Praf de copt (pH 9)</button>
+          <button onclick="setPH(11)">🧼 Săpun lichid (pH 11)</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box"><span>Ioni H⁺ (roșii)</span><strong id="hCount" style="color:#f87171;">10</strong></div>
+          <div class="stat-box"><span>Relație</span><strong id="relLabel">[H⁺] = [OH⁻]</strong></div>
+          <div class="stat-box"><span>Ioni OH⁻ (albaștri)</span><strong id="ohCount" style="color:#60a5fa;">10</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASUL 2: UNDE SE OPRESTE ANALOGIA -->
+  <section class="card">
+    <h2>2. Card critic: Unde se oprește analogia?</h2>
+    <div class="warning-box">
+      <strong>⚠️ Ce trebuie să reții despre acest model virtual:</strong>
+      <ul style="margin:8px 0 0; padding-left:20px;">
+        <li><strong>Ce explică bine modelul:</strong> Arată raportul dintre particule — în acizi predomină H⁺, în baze predomină OH⁻, iar în apa neutră numărul lor este egal.</li>
+        <li><strong>Unde se oprește analogia:</strong> În realitate, ionii nu sunt bile colorate, nu stau pe loc și nu sunt doar 20 într-un pahar — într-o singură picătură de apă există miliarde de particule care se mișcă continuu.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PASUL 3: MINI-JOC DRAG AND DROP -->
+  <section class="card">
+    <h2>3. Verifică-ți înțelegerea: Sortează etichetele pe scara pH-ului</h2>
+    <p>Trage fiecare etichetă de mai jos în coloana potrivită, apoi apasă pe <strong>Verifică răspunsurile</strong>.</p>
+
+    <div class="draggables" id="pool" ondragover="allowDrop(event)" ondrop="drop(event)">
+      <div class="chip" draggable="true" ondragstart="drag(event)" id="c1" data-target="acid">[H⁺] &gt; [OH⁻]</div>
+      <div class="chip" draggable="true" ondragstart="drag(event)" id="c2" data-target="neutral">[H⁺] = [OH⁻]</div>
+      <div class="chip" draggable="true" ondragstart="drag(event)" id="c3" data-target="base">[H⁺] &lt; [OH⁻]</div>
+      <div class="chip" draggable="true" ondragstart="drag(event)" id="c4" data-target="acid">pH &lt; 7 (ex: oțet)</div>
+      <div class="chip" draggable="true" ondragstart="drag(event)" id="c5" data-target="neutral">pH = 7 (apă pură)</div>
+      <div class="chip" draggable="true" ondragstart="drag(event)" id="c6" data-target="base">pH &gt; 7 (ex: săpun)</div>
+    </div>
+
+    <div class="zones">
+      <div class="zone" id="acid" ondragover="allowDrop(event)" ondrop="drop(event)">
+        <h3 style="color:#f87171;">🔴 Mediu ACID</h3>
+      </div>
+      <div class="zone" id="neutral" ondragover="allowDrop(event)" ondrop="drop(event)">
+        <h3 style="color:#34d399;">🟢 Mediu NEUTRU</h3>
+      </div>
+      <div class="zone" id="base" ondragover="allowDrop(event)" ondrop="drop(event)">
+        <h3 style="color:#60a5fa;">🔵 Mediu BAZIC</h3>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; display:flex; gap:10px;">
+      <button class="primary" onclick="checkAnswers()">Verifică răspunsurile</button>
+      <button onclick="resetGame()">Resetează</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="next-step" id="nextStep">
+      <strong>🎉 Felicitări! Ai descifrat secretul ionilor H⁺ și OH⁻!</strong>
+      <p style="margin:8px 0 0;">
+        Acum știi <em>de ce</em> o soluție este acidă sau bazică la nivel subatomic. Dar cum putem vedea acest lucru cu ochiul liber, fără microscop?
+        <br>👉 <strong>Mergi mai departe la Piesa 3 („Atelierul Cromatic”)</strong> pentru a descoperi cum își schimbă culoarea pigmenții din varza roșie în contact cu acești ioni!
+      </p>
+    </div>
+  </section>
+</div>
+
+<script>
+  const slider = document.getElementById('phSlider');
+  const beaker = document.getElementById('beaker');
+  const liquid = document.getElementById('liquid');
+
+  function setPH(val) {
+    slider.value = val;
+    updateSim(val);
+  }
+
+  function updateSim(ph) {
+    ph = parseInt(ph);
+    document.getElementById('phVal').textContent = ph;
+
+    // Numar vizual ilustrativ de particule (total ~20)
+    let hCount, ohCount, rel, med, bg;
+    if (ph < 7) {
+      hCount = 10 + (7 - ph) * 2;
+      ohCount = Math.max(1, 10 - (7 - ph));
+      rel = '[H⁺] > [OH⁻]';
+      med = 'Mediu ACID';
+      bg = 'rgba(239, 68, 68, 0.22)';
+    } else if (ph === 7) {
+      hCount = 10;
+      ohCount = 10;
+      rel = '[H⁺] = [OH⁻]';
+      med = 'Mediu NEUTRU';
+      bg = 'rgba(16, 185, 129, 0.22)';
+    } else {
+      ohCount = 10 + (ph - 7) * 2;
+      hCount = Math.max(1, 10 - (ph - 7));
+      rel = '[H⁺] < [OH⁻]';
+      med = 'Mediu BAZIC';
+      bg = 'rgba(59, 130, 246, 0.22)';
+    }
+
+    document.getElementById('hCount').textContent = hCount;
+    document.getElementById('ohCount').textContent = ohCount;
+    document.getElementById('relLabel').textContent = rel;
+    document.getElementById('mediumLabel').textContent = med;
+    liquid.style.background = bg;
+
+    // Curata ionii vechi si deseneaza noii ioni
+    beaker.querySelectorAll('.ion').forEach(el => el.remove());
+
+    for (let i = 0; i < hCount; i++) createIon('h', 'H⁺');
+    for (let i = 0; i < ohCount; i++) createIon('oh', 'OH⁻');
+  }
+
+  function createIon(type, label) {
+    const el = document.createElement('div');
+    el.className = 'ion ' + type;
+    el.textContent = label;
+    el.style.left = (10 + Math.random() * 190) + 'px';
+    el.style.bottom = (10 + Math.random() * 200) + 'px';
+    beaker.appendChild(el);
+  }
+
+  slider.addEventListener('input', (e) => updateSim(e.target.value));
+  updateSim(7);
+
+  // Drag & Drop logic
+  function allowDrop(ev) { ev.preventDefault(); ev.currentTarget.classList.add('over'); }
+  function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+  function drop(ev) {
+    ev.preventDefault();
+    document.querySelectorAll('.zone').forEach(z => z.classList.remove('over'));
+    const data = ev.dataTransfer.getData("text");
+    const target = ev.target.closest('.zone, .draggables');
+    if (target) target.appendChild(document.getElementById(data));
+  }
+
+  function checkAnswers() {
+    const chips = document.querySelectorAll('.chip');
+    let placed = 0, correct = 0;
+    chips.forEach(chip => {
+      const parent = chip.parentElement;
+      if (parent.classList.contains('zone')) {
+        placed++;
+        if (parent.id === chip.dataset.target) {
+          correct++;
+          chip.style.borderColor = '#10b981';
+        } else {
+          chip.style.borderColor = '#ef4444';
+        }
+      }
+    });
+
+    const fb = document.getElementById('feedback');
+    fb.style.display = 'block';
+
+    if (placed < chips.length) {
+      fb.style.background = 'rgba(245, 158, 11, 0.2)';
+      fb.style.color = '#fcd34d';
+      fb.textContent = 'Mai ai etichete nesortate! Trage toate cele 6 etichete în coloane.';
+      return;
+    }
+
+    if (correct === chips.length) {
+      fb.style.background = 'rgba(16, 185, 129, 0.2)';
+      fb.style.color = '#6ee7b7';
+      fb.textContent = 'Excelent! 6/6 corecte! Ai înțeles perfect relația dintre ionii H⁺, OH⁻ și valoarea pH-ului.';
+      document.getElementById('nextStep').style.display = 'block';
+    } else {
+      fb.style.background = 'rgba(239, 68, 68, 0.2)';
+      fb.style.color = '#fca5a5';
+      fb.textContent = `Ai ${correct}/6 corecte (cele greșite au contur roșu). Indiciu: întoarce-te la simulatorul de sus și verifică unde sunt mai mulți ioni H⁺ față de OH⁻!`;
+    }
+  }
+
+  function resetGame() {
+    const pool = document.getElementById('pool');
+    document.querySelectorAll('.chip').forEach(c => {
+      c.style.borderColor = '#64748b';
+      pool.appendChild(c);
+    });
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('nextStep').style.display = 'none';
+  }
+</script>
+</body>
+</html>
