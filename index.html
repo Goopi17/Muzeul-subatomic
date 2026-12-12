@@ -30,4 +30,243 @@ button.good{border-color:var(--ok);background:#0f5c46}button.bad{border-color:#f
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
 .tiles button{margin:0}
 .fb{margin-top:12px;padding:14px 16px;border-radius:14px;background:#141a3a;border-left:5px solid #fbbf24;display:none}
-.fb.show{display:block;animation:pop
+.fb.show{display:block;animation:pop .35s}.fb.ok{border-color:var(--ok)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+input[type=range]{width:100%;appearance:none;height:14px;border-radius:99px;margin:14px 0;background:linear-gradient(90deg,#ef4444,#f97316,#facc15,#22c55e,#06b6d4,#3b82f6,#7c3aed)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:5px solid #1e274b;cursor:pointer}
+.beaker{position:relative;width:260px;height:250px;margin:16px auto;border:5px solid #dbeafe;border-top:0;border-radius:6px 6px 40px 40px;box-shadow:inset 0 -20px 40px rgba(255,255,255,.08),0 0 30px rgba(56,189,248,.25);transition:background .4s}
+.ion{position:absolute;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;box-shadow:inset -4px -5px 8px rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.35);animation:move 2.4s ease-in-out infinite alternate}
+.h{background:var(--h)}.oh{background:var(--oh)}
+@keyframes move{to{transform:translate(7px,-9px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.counter{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px;border-radius:14px;background:#141a3a}
+.dots{min-height:26px;letter-spacing:3px;font-size:1.2rem;word-break:break-all}
+.stmt{background:#141a3a;padding:16px;border-radius:16px;margin-bottom:12px;font-weight:700}
+.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+@media (max-width:600px){.zones{grid-template-columns:1fr}header,section{padding:18px}h1{font-size:1.45rem}}
+.zone{border:2px dashed;border-radius:18px;padding:12px;min-height:120px;text-align:center;cursor:pointer}
+.zone[data-z=a]{border-color:#fb7185;background:rgba(244,63,94,.12)}
+.zone[data-z=n]{border-color:#34d399;background:rgba(52,211,153,.12)}
+.zone[data-z=b]{border-color:#60a5fa;background:rgba(59,130,246,.12)}
+.zone button,#pool button{touch-action:manipulation}
+.zone button{display:block;width:100%}
+#pool{min-height:60px;margin-bottom:12px}
+li{background:#141a3a;border-radius:12px;padding:8px 12px;margin-bottom:6px;font-weight:700}
+#final{display:none;text-align:center;background:linear-gradient(135deg,#047857,#0e7490);border:0}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="badge">PIESA 2 · ȘTIINȚĂ · ~12 MIN</span>
+  <h1>🔬 Muzeul Particulelor Invizibile: H⁺ și OH⁻</h1>
+  <p>În Piesa 1 ai pus o întrebare despre apa iazului. Un senzor arată acum că apa are <b>pH 4</b>. Ce înseamnă asta la nivelul particulelor?</p>
+  <p class="muted"><b>Ai nevoie de:</b> telefon sau calculator și caietul.<br><b>La final vei putea:</b> să folosești un model ca să explici de ce o soluție este acidă, neutră sau bazică și să spui unde modelul greșește.</p>
+</header>
+
+<div class="progress"><span>🏛️ Vizita ta</span><div class="track"><div id="bar"></div></div><span id="count">0/6</span></div>
+
+<section>
+  <h2>Ghicește înainte de a testa</h2>
+  <p>Torni oțet în apă pură. Ce crezi că se întâmplă?</p>
+  <div id="predict">
+    <button data-ok="1">Ajung să fie mai mulți H⁺ decât OH⁻</button>
+    <button>Ajung să fie mai mulți OH⁻ decât H⁺</button>
+    <button>Nu se schimbă nimic</button>
+  </div>
+  <div class="fb" id="predictFb">Am notat alegerea ta. Verific-o în pasul 2: apasă pe „Oțet”.</div>
+</section>
+
+<section>
+  <h2>Exponatul: testează substanțele din Piesa 1</h2>
+  <div class="tiles">
+    <button onclick="setPH(2)">🍋 Suc de lămâie</button>
+    <button onclick="setPH(3,true)">🧪 Oțet</button>
+    <button onclick="setPH(6.5)">🥛 Lapte</button>
+    <button onclick="setPH(7)">💧 Apă pură</button>
+    <button onclick="setPH(8.5)">🧁 Bicarbonat în apă</button>
+    <button onclick="setPH(10)">🧼 Apă cu săpun solid</button>
+  </div>
+  <label for="slider"><b>pH ≈ <span id="phVal">7</span></b> · <span id="medium"></span></label>
+  <input type="range" id="slider" min="1" max="14" step="0.5" value="7">
+  <div class="beaker" id="beaker"></div>
+  <p class="muted" style="text-align:center">🔴 H⁺ (în apă există ca H₃O⁺) · 🔵 OH⁻ · desenul <b>nu</b> este la scară</p>
+  <div class="fb ok show" id="factor"></div>
+  <p class="muted">Valorile pH sunt aproximative și diferă de la un produs la altul.</p>
+</section>
+
+<section>
+  <h2>Construiește modelul tău: apa din iaz (pH 4)</h2>
+  <p>Adaugă particule până când desenul tău arată o apă cu pH 4.</p>
+  <div class="counter"><button onclick="change('h',-1)">−</button><button onclick="change('h',1)">+ H⁺</button><span class="dots" id="dotsH"></span></div>
+  <div class="counter"><button onclick="change('oh',-1)">−</button><button onclick="change('oh',1)">+ OH⁻</button><span class="dots" id="dotsOH"></span></div>
+  <button class="primary" onclick="checkModel()">Verifică modelul</button>
+  <div class="fb" id="modelFb"></div>
+</section>
+
+<section>
+  <h2>Unde se oprește analogia?</h2>
+  <p>Pentru fiecare afirmație, decide: modelul <b>explică bine</b> sau <b>poate induce în eroare</b>?</p>
+  <div id="limits"></div>
+</section>
+
+<section>
+  <h2>Sortează etichetele</h2>
+  <p>Apasă pe o etichetă, apoi pe coloana potrivită (pe calculator o poți și trage).</p>
+  <div id="pool"></div>
+  <div class="zones">
+    <div class="zone" data-z="a"><b>🔴 ACID</b></div>
+    <div class="zone" data-z="n"><b>🟢 NEUTRU</b></div>
+    <div class="zone" data-z="b"><b>🔵 BAZIC</b></div>
+  </div>
+  <button class="primary" onclick="checkSort()">Verifică</button>
+  <button onclick="resetSort()">Resetează</button>
+  <div class="fb" id="sortFb"></div>
+</section>
+
+<section>
+  <h2>Aranjează exponatele</h2>
+  <p>Apasă pe substanțe în ordine, de la <b>cea mai acidă</b> la <b>cea mai bazică</b>.</p>
+  <div id="items" class="tiles">
+    <button data-n="3">💧 Apă pură</button>
+    <button data-n="5">🧼 Apă cu săpun solid</button>
+    <button data-n="1">🍋 Suc de lămâie</button>
+    <button data-n="4">🧁 Bicarbonat în apă</button>
+    <button data-n="2">🧪 Oțet</button>
+  </div>
+  <p><b>Ordinea ta:</b></p>
+  <ol id="order"></ol>
+  <button onclick="resetOrder()">Ia de la capăt</button>
+  <div class="fb" id="orderFb"></div>
+</section>
+
+<section id="final">
+  <div style="font-size:3rem">🏆</div>
+  <p><b>Ai vizitat tot muzeul!</b><br>Mergi la Piesa 3, „Atelierul Cromatic”, ca să vezi aciditatea cu ajutorul verzei roșii.</p>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const show=(id,text,ok)=>{const e=$(id);e.textContent=text;e.className='fb show'+(ok?' ok':'')};
+
+const visited=new Set();
+function done(n){
+  visited.add(n);
+  $('count').textContent=visited.size+'/6';
+  $('bar').style.width=visited.size/6*100+'%';
+  if(visited.size===6)$('final').style.display='block';
+}
+
+let predicted=null;
+document.querySelectorAll('#predict button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#predict button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');predicted=!!b.dataset.ok;$('predictFb').classList.add('show');done(1);
+});
+
+function setPH(ph,vinegar){
+  $('slider').value=ph;draw(ph);done(2);
+  if(vinegar&&predicted!==null)show('predictFb',predicted?'✅ Predicția ta s-a confirmat: în oțet predomină H⁺.':'🔁 Observă modelul: în oțet predomină H⁺. Ce te-a făcut să alegi altceva?',predicted);
+}
+function draw(ph){
+  const h=Math.max(1,Math.min(19,Math.round(10+(ph-7)*-1.5))),beaker=$('beaker');
+  $('phVal').textContent=ph;
+  $('medium').textContent=ph<7?'ACID: [H⁺] > [OH⁻]':ph>7?'BAZIC: [H⁺] < [OH⁻]':'NEUTRU: [H⁺] = [OH⁻]';
+  beaker.style.background=ph<7?'rgba(239,68,68,.22)':ph>7?'rgba(59,130,246,.22)':'rgba(16,185,129,.22)';
+  beaker.innerHTML='';
+  const cells=shuffle([...Array(20).keys()]);
+  cells.forEach((c,i)=>{
+    const d=document.createElement('div');
+    d.className='ion '+(i<h?'h':'oh');d.textContent=i<h?'H⁺':'OH⁻';
+    d.style.left=(12+(c%4)*62)+'px';d.style.top=(14+Math.floor(c/4)*45)+'px';
+    d.style.animationDelay=(-Math.random()*2)+'s';beaker.appendChild(d);
+  });
+  const diff=Math.abs(7-ph),f=Math.pow(10,diff);
+  const n=Number.isInteger(diff)?f.toLocaleString('ro-RO'):'aproximativ '+Number(f.toPrecision(1)).toLocaleString('ro-RO');
+  $('factor').textContent=ph===7?'Apa pură este reperul nostru: tot atâția H⁺ cât OH⁻.':`În realitate, față de apa pură, concentrația de ${ph<7?'H⁺':'OH⁻'} este de ${n} ori mai mare. Fiecare unitate de pH înseamnă un factor de 10!`;
+}
+$('slider').oninput=e=>{draw(parseFloat(e.target.value));done(2)};
+draw(7);
+
+const model={h:0,oh:0};
+function change(k,d){
+  model[k]=Math.max(0,Math.min(15,model[k]+d));
+  $(k==='h'?'dotsH':'dotsOH').textContent=(k==='h'?'🔴':'🔵').repeat(model[k]);
+  $('modelFb').className='fb';
+}
+function checkModel(){
+  const {h,oh}=model;
+  if(h>oh&&oh>0)done(3);
+  if(h>oh&&oh>0)show('modelFb','✅ Modelul arată o soluție acidă: predomină H⁺, dar există și puțini OH⁻.',true);
+  else if(h>oh)show('modelFb','Aproape! Și într-o soluție acidă există câțiva ioni OH⁻. Adaugă măcar unul.');
+  else show('modelFb','Mai gândește-te: pH 4 este sub 7. Ce ioni trebuie să fie mai numeroși?');
+}
+
+const statements=[
+ ['În acizi sunt mai mulți H⁺ decât OH⁻.',true,'Acesta este lucrul pe care modelul îl arată bine.'],
+ ['La pH 7 numărul de H⁺ este egal cu numărul de OH⁻.',true,'Da, la 25 °C apa pură este neutră.'],
+ ['Ionii sunt bile roșii și albastre.',false,'Culorile sunt doar o convenție ca să îi deosebim.'],
+ ['Între ioni este spațiu gol.',false,'Între ei sunt foarte multe molecule de apă, pe care modelul nu le desenează.'],
+ ['De la pH 4 la pH 3 apar doar câțiva H⁺ în plus.',false,'Concentrația de H⁺ crește de 10 ori.']
+];
+shuffle(statements).forEach(([text,good,why])=>{
+  const box=document.createElement('div');box.className='stmt';box.textContent=text;
+  const row=document.createElement('div'),fb=document.createElement('div');fb.className='muted';
+  [['Explică bine',true],['Induce în eroare',false]].forEach(([label,val])=>{
+    const b=document.createElement('button');b.textContent=label;
+    b.onclick=()=>{
+      row.querySelectorAll('button').forEach(x=>x.className='');
+      b.className=val===good?'good':'bad';
+      fb.textContent=val===good?'✅ '+why:'Mai gândește-te și încearcă din nou.';
+      if(document.querySelectorAll('#limits .good').length===statements.length)done(4);
+    };
+    row.appendChild(b);
+  });
+  box.append(row,fb);$('limits').appendChild(box);
+});
+
+const labels=[['[H⁺] > [OH⁻]','a'],['[H⁺] = [OH⁻]','n'],['[H⁺] < [OH⁻]','b'],['pH < 7','a'],['pH = 7','n'],['pH > 7','b']];
+let selected=null,chips=[];
+function select(c){chips.forEach(x=>x.classList.remove('on'));selected=c;if(c)c.classList.add('on')}
+chips=shuffle(labels).map(([text,z],i)=>{
+  const c=document.createElement('button');c.textContent=text;c.dataset.t=z;c.draggable=true;
+  c.onclick=e=>{e.stopPropagation();select(c)};
+  c.ondragstart=e=>{e.dataTransfer.setData('text',String(i));select(c)};
+  $('pool').appendChild(c);return c;
+});
+function place(zone){if(!selected)return;selected.classList.remove('good','bad');zone.appendChild(selected);select(null);$('sortFb').className='fb'}
+document.querySelectorAll('.zone').forEach(z=>{
+  z.onclick=()=>place(z);
+  z.ondragover=e=>e.preventDefault();
+  z.ondrop=e=>{e.preventDefault();place(z)};
+});
+function checkSort(){
+  let ok=0,placed=0;
+  chips.forEach(c=>{
+    c.classList.remove('good','bad');
+    const z=c.parentElement.dataset.z;
+    if(z){placed++;const good=z===c.dataset.t;if(good)ok++;c.classList.add(good?'good':'bad')}
+  });
+  if(placed<6)show('sortFb','Mai ai etichete de așezat.');
+  else if(ok===6)done(5),show('sortFb','🎉 6/6 corecte!',true);
+  else show('sortFb',`Ai ${ok}/6. Mută etichetele cu contur roșu. Indiciu: revino la exponatul din pasul 2.`);
+}
+function resetSort(){chips.forEach(c=>{c.classList.remove('good','bad');$('pool').appendChild(c)});select(null);$('sortFb').className='fb'}
+
+let picked=[];
+document.querySelectorAll('#items button').forEach(b=>b.onclick=()=>{
+  b.disabled=true;b.style.opacity=.4;picked.push(+b.dataset.n);
+  const li=document.createElement('li');li.textContent=b.textContent;$('order').appendChild(li);
+  if(picked.length<5)return;
+  const ok=picked.every((n,i)=>n===i+1);
+  if(ok)done(6);
+  show('orderFb',ok?'🎉 Corect! Ai aranjat toate exponatele.':'Nu este încă ordinea corectă. Verifică pH-ul fiecărei substanțe în pasul 2, apoi apasă „Ia de la capăt”.',ok);
+});
+function resetOrder(){
+  picked=[];$('order').innerHTML='';$('orderFb').className='fb';
+  document.querySelectorAll('#items button').forEach(b=>{b.disabled=false;b.style.opacity=1});
+}
+</script>
+</body>
+</html>
