@@ -105,18 +105,27 @@ textarea{width:100%;min-height:80px;background:#0f172a;color:#fff;border:1px sol
 </section>
 
 <section>
-  <h2>6. Eticheta ta de muzeu</h2>
-  <p>Explică în 2 propoziții: <i>„Apa iazului, cu pH 4, este… pentru că…”</i></p>
-  <textarea id="note"></textarea>
-  <button class="primary" onclick="compare()">Compară cu un model de răspuns</button>
-  <div class="fb ok" id="noteFb">
-    <b>Model:</b> Apa iazului este acidă, deoarece conține mai mulți ioni H⁺ decât OH⁻. La pH 4 are de aproximativ 1000 de ori mai mulți H⁺ decât apa pură.
-    <p><b>Verifică răspunsul tău:</b></p>
-    <label><input type="checkbox"> Am spus că este acidă.</label><br>
-    <label><input type="checkbox"> Am comparat H⁺ cu OH⁻.</label>
-    <p><b>Copiază eticheta în caiet.</b> Vei avea nevoie de ea la Piesa 5, când vei neutraliza apa iazului.</p>
-    <p>👉 Mergi la <b>Piesa 3, „Atelierul Cromatic”</b>: cum putem <i>vedea</i> diferența dintre acid și bază cu ajutorul verzei roșii?</p>
-  </div>
+  <h2>6. Completează eticheta exponatului</h2>
+  <p style="line-height:2.6">Apa iazului (pH 4) este
+    <select data-ok="a"><option value="">alege…</option><option value="n">neutră</option><option value="a">acidă</option><option value="b">bazică</option></select>,
+    deoarece are
+    <select data-ok="m"><option value="">alege…</option><option value="p">mai puțini</option><option value="e">la fel de mulți</option><option value="m">mai mulți</option></select>
+    ioni H⁺ decât OH⁻. Față de apa pură, are de aproximativ
+    <select data-ok="1000"><option value="">alege…</option><option value="3">3</option><option value="30">30</option><option value="1000">1000</option></select>
+    ori mai mulți ioni H⁺.</p>
+  <button class="primary" onclick="checkLabel()">Verifică eticheta</button>
+  <div class="fb" id="labelFb"></div>
+  <script>
+    function checkLabel(){
+      let ok=0;
+      document.querySelectorAll('select[data-ok]').forEach(s=>{
+        const good=s.value===s.dataset.ok;if(good)ok++;
+        s.style.border='2px solid '+(good?'#34d399':'#f87171');
+      });
+      if(ok===3)show('labelFb','🎉 Eticheta este gata! Mergi la Piesa 3, „Atelierul Cromatic”, ca să vezi aciditatea cu ajutorul verzei roșii.',true);
+      else show('labelFb','Ai '+ok+'/3. Verifică spațiile cu contur roșu. Indiciu: fiecare unitate de pH înseamnă de 10 ori.');
+    }
+  </script>
 </section>
 </main>
 
